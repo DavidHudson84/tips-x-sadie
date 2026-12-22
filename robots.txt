@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tipsxsadie.hangr.au/sitemap.xml
