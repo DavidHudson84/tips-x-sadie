@@ -55,8 +55,8 @@ a{color:var(--berry)}.btn{color:#fff}fieldset{border:0;padding:0;margin:0;min-wi
 </main><footer><div class="w"><div id="bow"></div><div class="n">tips.x.sadie</div><p style="margin:.8em auto">Painted by hand in Australia</p></div></footer>
 <script>
 /* ---- EASY CHANGES ---- */
-const FORM_ID='';   // FormSubmit code 3f6da7da52df8d63766a626f73e162f4 goes here once it is activated
-const FORM_URL='https://formsubmit.co/';
+const OPEN=false;   // true = the public can order
+const API='https://fpfedspxtupffntienqr.supabase.co/functions/v1/nails';
 const PRICES={"Girls' set":15,"Ladies' set":25,"Fully custom set":30}, PACK=8;
 const SETS=[
 ['Stars and Stripes','Pink, white and gold','gl',['goldTip','pinkTip','stars','pinkTip','pinkStripe']],
@@ -81,7 +81,7 @@ let cur='';const show=()=>{$('chips').innerHTML=[['','All sets'],['g','For girls
 $('sets').innerHTML=SETS.filter(s=>s[2].includes(cur)).map(s=>`<button class="set" data-s="${s[0]}">${typeof s[3]=='string'?`<img src="${s[3]}" width="1160" height="416" alt="">`:nailRow(s[3])}<strong>${s[0]}</strong><span>${s[1]}</span><u>Order this one</u></button>`).join('')};show();
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;show();$('chips').querySelector(`[data-k="${cur}"]`).focus()}};
 $('sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;const s=SETS.find(x=>x[0]==b.dataset.s);$('design').value=s[0];$('type').selectedIndex=(cur||s[2][0])=='l'?1:0;sum();$('order').scrollIntoView()};
-$('soon').hidden=!!FORM_ID;const F=$('f'),CUSTOM='Fully custom set',msg=$('msg');
+const CAN=OPEN||new URLSearchParams(location.search).has('test');$('soon').hidden=CAN;const F=$('f'),CUSTOM='Fully custom set',msg=$('msg');
 function sum(){$('tot').textContent='$'+(PRICES[$('type').value]+($('pack').checked?PACK:0));$('post').textContent=F.elements.delivery.value[0]=='P'?'plus postage':''}
 function sizing(){const v=$('size').value,ph=v=='Coin photo',m=v=='Measured';$('photos').hidden=!ph;$('photos').disabled=!ph;$('widths').hidden=!m;const w=F.elements.widths;w.disabled=!m;w.required=m}
 $('design').onchange=()=>{const own=$('design').value=='My own idea',c=$('type').value==CUSTOM;if(own)$('type').value=CUSTOM;else if(c&&$('design').value)$('type').selectedIndex=SETS.find(x=>x[0]==$('design').value)[2]=='l'?1:0;sum()};
@@ -92,10 +92,11 @@ $('size').onchange=sizing;F.addEventListener('input',sum);sum();sizing();
 async function shrink(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return new File([out],'photo.jpg',{type:'image/jpeg'})}
 let busy=0;F.querySelectorAll('[type=file]').forEach(n=>{const box=n.closest('.up'),t=box.querySelector('span'),label=t.textContent;n.onchange=async()=>{msg.textContent='';if(!n.files[0]){box.classList.remove('has');box.style.backgroundImage='';t.textContent=label;return}
 busy++;t.textContent='Adding...';try{const f=await shrink(n.files[0]),d=new DataTransfer();d.items.add(new File([f],n.name+'.jpg',{type:f.type}));n.files=d.files;box.style.backgroundImage=`url(${URL.createObjectURL(f)})`;box.classList.add('has');t.textContent='Change'}catch{n.value='';box.classList.remove('has');box.style.backgroundImage='';t.textContent=label;msg.textContent="We couldn't read that photo. Try a JPG or a screenshot of it."}busy--}});
-const hid=(k,v)=>{let e=F.querySelector(`[name="${k}"]`);if(!e){e=document.createElement('input');e.type='hidden';e.name=k;F.append(e)}e.value=v};
-F.onsubmit=e=>{e.preventDefault();if(busy){msg.textContent='Your photos are still loading. Try again in a moment.';return}
-if(!FORM_ID){msg.textContent="Ordering opens soon, so this order wasn't sent.";return}
-hid('_subject','New nail order from '+F.elements.name.value);hid('_template','table');hid('_next',location.origin+location.pathname+'?sent=1#order');hid('estimated_total',$('tot').textContent+' '+$('post').textContent);
-msg.textContent='Sending...';F.action=FORM_URL+FORM_ID;F.submit()};
-if(new URLSearchParams(location.search).has('sent')){msg.textContent="Order sent. We'll email you to confirm the design and total.";msg.scrollIntoView({block:'center'})}
+F.onsubmit=async e=>{e.preventDefault();if(busy){msg.textContent='Your photos are still loading. Try again in a moment.';return}
+if(!CAN){msg.textContent="Ordering opens soon, so this order wasn't sent.";return}
+const b=F.querySelector('.btn');b.disabled=true;msg.textContent='Sending your order...';let r;
+try{r=await(await fetch(API,{method:'POST',body:new FormData(F),signal:AbortSignal.timeout(90000)})).json()}catch{r={error:"We couldn't send that. Check your internet and try again."}}
+b.disabled=false;if(!r.ok){msg.textContent=r.error||"That didn't send. Try again.";return}
+F.reset();F.querySelectorAll('.up').forEach(u=>{u.classList.remove('has');u.style.backgroundImage=''});F.querySelectorAll('.up span').forEach((t,i)=>t.textContent=['Add a photo','Add another','Four fingers','Thumb'][i]);sizing();sum();
+msg.textContent=`Order sent! Your order number is ${r.id}. We'll email you to confirm the design and total.`;msg.scrollIntoView({block:'center'})};
 </script></body></html>
