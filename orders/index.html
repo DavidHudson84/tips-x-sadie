@@ -60,4 +60,4 @@ $('list').onchange=async e=>{if(e.target.dataset.a!='status')return;const x=find
 $('list').onclick=async e=>{const a=e.target.dataset.a,x=a&&find(e);if(a=='save'){const b=e.target,c=b.closest('.o');if(await price(c,x)&&await save({note:c.querySelector('textarea').value},x)){b.textContent='Saved';setTimeout(()=>b.textContent='Save price and notes',1800)}}
 if(a=='del'&&confirm(`Delete order #${x.id} and its photos? This can't be undone.${x.paid_on?' The sale stays in Money.':''}`)){const r=await api({action:'delete',id:x.id});if(r.ok){orders=orders.filter(o=>o!=x);draw()}else fail(r.error)}};
 $('off').onclick=async()=>{await api({action:'logout'});out()};
-</script><script src="shop.js?v=1"></script><script>if(code||!tok)signin();else load();</script></body></html>
+</script><script src="shop.js?v=2"></script><script>if(code||!tok)signin();else load();</script></body></html>
