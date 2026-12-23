@@ -89,7 +89,7 @@ $('type').onchange=()=>{if($('type').value==CUSTOM)$('design').value='My own ide
 const pickOwn=()=>{$('type').value=CUSTOM;$('design').value='My own idea';sum()};$('custom').onclick=pickOwn;
 $('size').onchange=sizing;F.addEventListener('input',sum);sum();sizing();
 /* links from the My work page pre-pick the design */
-const Q=new URLSearchParams(location.search),pre=SETS.find(x=>x[0]==Q.get('design'));if(pre){$('design').value=pre[0];$('type').selectedIndex=pre[2][0]=='l'?1:0;sum()}else if(Q.has('custom'))pickOwn();if(location.hash)$(location.hash.slice(1))?.scrollIntoView();
+const Q=new URLSearchParams(location.search),pre=SETS.find(x=>x[0]==Q.get('design'));if(pre){$('design').value=pre[0];$('type').selectedIndex=pre[2][0]=='l'?1:0;sum()}else if(Q.has('custom'))pickOwn();const jump=()=>{if(location.hash)$(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})};jump();addEventListener('load',jump);document.fonts?.ready.then(jump);
 /* Photos are shrunk on the customer's phone, which also strips location data */
 async function shrink(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return new File([out],'photo.jpg',{type:'image/jpeg'})}
 let busy=0;F.querySelectorAll('[type=file]').forEach(n=>{const box=n.closest('.up'),t=box.querySelector('span'),label=t.textContent;n.onchange=async()=>{msg.textContent='';if(!n.files[0]){box.classList.remove('has');box.style.backgroundImage='';t.textContent=label;return}
