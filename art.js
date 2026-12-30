@@ -61,6 +61,10 @@ Object.assign(D,{
  stripeTipB:()=>base(C.milk)+tipStripes([C.hot,'#fff',C.hot,'#fff',C.hot]),
  stripeTipC:()=>base(C.milk)+tipStripes(['#fff',C.pink,'#fff',C.pink,'#fff']),
  redFrench:()=>base(C.milk)+tip('#C4263F'),
+ sun:()=>base('#FCE37C')+dot(60,46,24,'#F9B52E')+[-72,-44,-16,16,44,72].map(a=>`<rect x="-41" y="-2.6" width="12" height="5.2" rx="2.6" fill="#F2A21F" transform="translate(60 46) rotate(${a})"/>`).join(''),
+ yelTip:()=>base('#E9B4AC')+tip('#FCE37C'), solidCoral:()=>base('#F28C9C'),
+ pinkDots:()=>base('#fff')+many([[30,12],[16,28],[44,28],[30,40],[14,54],[46,54],[30,66],[15,80],[45,80]],(x,y)=>dot(x,y,4,'#F28C9C')),
+ pinkLines:()=>base('#fff')+[8,26,44].map(x=>`<rect x="${x}" width="8" height="92" fill="#F28C9C"/>`).join(''),
 });
 
 function nail(k,outline){const id='n'+(_n++);return `<g><clipPath id="${id}"><path d="${SHAPE}"/></clipPath><g clip-path="url(#${id})">${D[k]()}<path d="M15 26C17 18 21 13 25 11C22 26 19 42 19 54C14 50 13 36 15 26Z" fill="#fff" opacity=".6"/></g><path d="${SHAPE}" fill="none" stroke="${outline||'#40222E'}" stroke-opacity="${outline?1:.22}" stroke-width="${outline?5:1.5}"/></g>`}
